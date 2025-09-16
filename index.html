@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voter Management System</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;         /* Professional dark blue */
+            --secondary-color: #3498db;       /* Professional blue */
+            --accent-color: #e74c3c;          /* Professional red */
+            --light-color: #ecf0f1;           /* Light gray background */
+            --dark-color: #2c3e50;            /* Dark text */
+            --success-color: #27ae60;         /* Professional green */
+            --border-color: #bdc3c7;          /* Light border */
+            --shadow-light: 0 2px 10px rgba(44, 62, 80, 0.08);
+            --shadow-medium: 0 4px 20px rgba(44, 62, 80, 0.12);
+            --shadow-heavy: 0 8px 30px rgba(44, 62, 80, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark-color);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #34495e 100%);
+            color: white;
+            padding: 25px 0;
+            box-shadow: var(--shadow-medium);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            pointer-events: none;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .logo::before {
+            content: '🗳️';
+            margin-right: 10px;
+            font-size: 24px;
+        }
+
+        .login-form {
+            background: white;
+            max-width: 420px;
+            margin: 60px auto;
+            padding: 40px 35px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-heavy);
+            border: 1px solid rgba(52, 73, 94, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-form::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+        }
+
+        .login-form h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 26px;
+            position: relative;
+        }
+
+        .login-form h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 2px;
+            background: var(--secondary-color);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--dark-color);
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            background: white;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--secondary-color), #2980b9);
+            color: white;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #2980b9, var(--secondary-color));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .voter-details {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-medium);
+            margin-top: 40px;
+            border: 1px solid rgba(52, 73, 94, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .voter-details::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--success-color), var(--secondary-color));
+        }
+
+        .voter-details h2 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-weight: 700;
+            font-size: 28px;
+            text-align: center;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .voter-details h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--secondary-color);
+            transition: all 0.3s ease;
+        }
+
+        .detail-item:hover {
+            background: #e8f4fd;
+            transform: translateX(5px);
+        }
+
+        .detail-label {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            font-size: 18px;
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+
+        .fingerprint-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .fingerprint-placeholder {
+            width: 240px;
+            height: 240px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: #6c757d;
+            font-style: italic;
+            font-size: 16px;
+            border: 3px dashed var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fingerprint-placeholder::before {
+            content: '👆';
+            font-size: 48px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, var(--accent-color), #c0392b);
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logout-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .logout-btn:hover::before {
+            left: 100%;
+        }
+
+        .logout-btn:hover {
+            background: linear-gradient(135deg, #c0392b, var(--accent-color));
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--success-color), #229954);
+            color: white;
+            padding: 18px 25px;
+            border-radius: 10px;
+            box-shadow: var(--shadow-medium);
+            display: none;
+            z-index: 1000;
+            font-weight: 600;
+            font-size: 15px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .notification::before {
+            content: '✓';
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-form,
+            .voter-details {
+                margin: 20px;
+                padding: 25px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Enhanced form validation styles */
+        .form-group.error input {
+            border-color: var(--accent-color);
+            background: #fdf2f2;
+        }
+
+        .form-group.success input {
+            border-color: var(--success-color);
+            background: #f2fdf4;
+        }
+
+        .error-message {
+            color: var(--accent-color);
+            font-size: 12px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">Voter Management System</div>
+                <button class="logout-btn" onclick="logout()" style="display: none;" id="logoutBtn">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Login Form -->
+        <div class="login-form" id="loginForm">
+            <h2>Secure Login</h2>
+            <form id="voterLoginForm">
+                <div class="form-group">
+                    <label for="voterId">Admin ID</label>
+                    <input type="text" id="voterId" name="voterId" required placeholder="Enter Admin ID">
+                    <div class="error-message" id="voterIdError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Enter Password">
+                    <div class="error-message" id="passwordError"></div>
+                </div>
+                <button type="submit" class="btn">
+                    Login
+                    <span class="loading" id="loginLoading" style="display: none;"></span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Dashboard -->
+        <div class="dashboard" id="dashboard">
+            <div class="voter-details">
+                <h2>Voter Information</h2>
+                
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <div class="detail-label">Voter ID</div>
+                        <div class="detail-value" id="displayVoterId">VID000000000</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Name</div>
+                        <div class="detail-value" id="fullName">Jemmy Angel K J</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Date of Birth</div>
+                        <div class="detail-value" id="dateOfBirth">10-06-2004</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Age</div>
+                        <div class="detail-value" id="age">21</div>
+                    </div>
+                </div>
+
+                <div class="fingerprint-section">
+                    <div class="detail-label" style="text-align: center; margin-bottom: 15px;">Biometric Verification</div>
+                    <div class="fingerprint-placeholder">
+                        <div style="text-align: center;">
+                            <div style="font-size: 16px; font-weight: 600; color: #495057;">Fingerprint</div>
+                            <div style="font-size: 12px; margin-top: 5px;">Verified ✓</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        Login successful! Welcome to the Voter Management System.
+    </div>
+
+    <script>
+        // Mock voter data
+        const voterData = {
+            'Admin': {
+                name: 'Jemmy Angel K J',
+                dateOfBirth: '10-06-2004',
+                age: 21,
+                password: '1357'
+            }
+        };
+
+        // Function to generate random Voter ID
+        function generateVoterID() {
+            const prefix = 'VID';
+            const randomNumber = Math.floor(Math.random() * 1000000000).toString().padStart(9, '0');
+            return prefix + randomNumber;
+        }
+
+        document.getElementById('voterLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const voterId = document.getElementById('voterId').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const loginBtn = e.target.querySelector('.btn');
+            const loading = document.getElementById('loginLoading');
+            
+            // Clear previous errors
+            clearErrors();
+            
+            // Show loading
+            loading.style.display = 'inline-block';
+            loginBtn.disabled = true;
+            
+            // Simulate network delay
+            setTimeout(() => {
+                if (voterData[voterId] && voterData[voterId].password === password) {
+                    // Successful login
+                    populateVoterDetails(voterId);
+                    showDashboard();
+                    showNotification();
+                } else {
+                    // Failed login
+                    if (!voterData[voterId]) {
+                        showError('voterId', 'Invalid Admin ID');
+                    } else {
+                        showError('password', 'Incorrect password');
+                    }
+                }
+                
+                // Hide loading
+                loading.style.display = 'none';
+                loginBtn.disabled = false;
+            }, 1500);
+        });
+
+        function populateVoterDetails(adminId) {
+            const voter = voterData[adminId];
+            const randomVoterID = generateVoterID();
+            
+            document.getElementById('displayVoterId').textContent = randomVoterID;
+            document.getElementById('fullName').textContent = voter.name;
+            document.getElementById('dateOfBirth').textContent = voter.dateOfBirth;
+            document.getElementById('age').textContent = voter.age;
+        }
+
+        function showDashboard() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            document.getElementById('logoutBtn').style.display = 'block';
+        }
+
+        function logout() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('logoutBtn').style.display = 'none';
+            
+            // Clear form
+            document.getElementById('voterLoginForm').reset();
+            clearErrors();
+        }
+
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        function showError(field, message) {
+            const errorElement = document.getElementById(field + 'Error');
+            const inputElement = document.getElementById(field);
+            
+            errorElement.textContent = message;
+            inputElement.parentNode.classList.add('error');
+        }
+
+        function clearErrors() {
+            const errorElements = document.querySelectorAll('.error-message');
+            const formGroups = document.querySelectorAll('.form-group');
+            
+            errorElements.forEach(el => el.textContent = '');
+            formGroups.forEach(el => el.classList.remove('error', 'success'));
+        }
+
+        // Real-time validation
+        document.getElementById('voterId').addEventListener('input', function() {
+            const formGroup = this.parentNode;
+            if (this.value.length >= 3) {
+                formGroup.classList.remove('error');
+                formGroup.classList.add('success');
+            } else {
+                formGroup.classList.remove('success', 'error');
+            }
+        });
+
+        document.getElementById('password').addEventListener('input', function() {
+            const formGroup = this.parentNode;
+            if (this.value.length >= 4) {
+                formGroup.classList.remove('error');
+                formGroup.classList.add('success');
+            } else {
+                formGroup.classList.remove('success', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
